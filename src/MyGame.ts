@@ -1,25 +1,35 @@
-// MyGame - Example implementation of Game interface
 
-import { Game, GameFramework } from "./index.js";
+import { Game, GameFramework } from "./index.ts";
 
-// start using objects
 class MyGame extends Game {
-    private x: number = 0;
-    private y: number = 0;
-    
-    init(): void {
+    private rects = [
+        { x: 0, y: 0, vx: 100, vy: 100, color: "red" },
+        { x: 300, y: 100, vx: -120, vy: 90, color: "blue" }
+    ];
 
-    }
+    init(): void {}
 
-    update(deltaTime: number): void {
-        console.log("Delta Time" + deltaTime);
-        this.x += deltaTime * 100;
+    update(dt: number): void {
+        for (const r of this.rects) {
+            r.x += r.vx * dt;
+            r.y += r.vy * dt;
+            if (r.x < 0 || r.x > 750) {
+                r.vx = -r.vx;
+                r.x = Math.max(0, Math.min(750, r.x));
+            }
+            if (r.y < 0 || r.y > 550) {
+                r.vy = -r.vy;
+                r.y = Math.max(0, Math.min(550, r.y));
+            }
+        }
     }
 
     render(ctx: CanvasRenderingContext2D): void {
-        ctx.clearRect(0, 0, 800, 600); // Clear the canvas
-        ctx.fillStyle = "red";
-        ctx.fillRect(this.x, this.y, 50, 50); // Draw a rectangle at the current position
+        ctx.clearRect(0, 0, 800, 600);
+        for (const r of this.rects) {
+            ctx.fillStyle = r.color;
+            ctx.fillRect(r.x, r.y, 50, 50);
+        }
     }
 }
 
