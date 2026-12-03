@@ -19,8 +19,8 @@ class Form {
     }
 }
 
-// Unterklasse Rechteck
-class Rechteck extends Form {
+// Unterklasse Rectangle
+class Rectangle extends Form {
     public render(ctx: CanvasRenderingContext2D): void {
         ctx.fillStyle = this.farbe;
         ctx.fillRect(this.x, this.y, 100, 60);
@@ -43,21 +43,22 @@ class Viereck extends Form {
 
 // Hauptklasse
 class MyGame extends Game {
-    private rechteck = new Rechteck(50, 50, "red", 100, 100);
+    private rectangle = new Rectangle(50, 50, "red", 100, 100);
     private viereck = new Viereck(300, 200, "blue", -120, 90);
 
     init(): void {}
 
     update(dt: number): void {
-        this.rechteck.update(dt);
+        this.rectangle.update(dt);
         this.viereck.update(dt);
     }
 
     render(ctx: CanvasRenderingContext2D): void {
         ctx.clearRect(0, 0, 800, 600);
-        this.rechteck.render(ctx);
+        this.rectangle.render(ctx);
         this.viereck.render(ctx);
     }
 }
 
+// Spiel starten
 new GameFramework(new MyGame(), 800, 600, "canvas").start();
