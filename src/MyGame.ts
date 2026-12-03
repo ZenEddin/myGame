@@ -1,39 +1,63 @@
-
 import { Game, GameFramework } from "./index.ts";
 
+// Oberklasse
+class Form {
+    constructor(
+        protected x: number,
+        protected y: number,
+        protected farbe: string,
+        protected vx: number,
+        protected vy: number
+    ) {}
+
+    public update(dt: number): void {
+        this.x += this.vx * dt;
+        this.y += this.vy * dt;
+
+        if (this.x < 0 || this.x > 700) this.vx *= -1;
+        if (this.y < 0 || this.y > 500) this.vy *= -1;
+    }
+}
+
+// Unterklasse Rechteck
+class Rechteck extends Form {
+    public render(ctx: CanvasRenderingContext2D): void {
+        ctx.fillStyle = this.farbe;
+        ctx.fillRect(this.x, this.y, 100, 60);
+    }
+}
+
+// Unterklasse Viereck
+class Viereck extends Form {
+    public render(ctx: CanvasRenderingContext2D): void {
+        ctx.fillStyle = this.farbe;
+        ctx.beginPath();
+        ctx.moveTo(this.x, this.y);
+        ctx.lineTo(this.x + 100, this.y);
+        ctx.lineTo(this.x + 130, this.y + 70);
+        ctx.lineTo(this.x + 30, this.y + 90);
+        ctx.closePath();
+        ctx.fill();
+    }
+}
+
+// Hauptklasse
 class MyGame extends Game {
-    private rects = [
-        { x: 0, y: 0, vx: 100, vy: 100, color: "red" },
-        { x: 300, y: 100, vx: -120, vy: 90, color: "blue" }
-    ];
+    private rechteck = new Rechteck(50, 50, "red", 100, 100);
+    private viereck = new Viereck(300, 200, "blue", -120, 90);
 
     init(): void {}
 
     update(dt: number): void {
-        for (const r of this.rects) {
-            r.x += r.vx * dt;
-            r.y += r.vy * dt;
-            if (r.x < 0 || r.x > 750) {
-                r.vx = -r.vx;
-                r.x = Math.max(0, Math.min(750, r.x));
-            }
-            if (r.y < 0 || r.y > 550) {
-                r.vy = -r.vy;
-                r.y = Math.max(0, Math.min(550, r.y));
-            }
-        }
+        this.rechteck.update(dt);
+        this.viereck.update(dt);
     }
 
     render(ctx: CanvasRenderingContext2D): void {
         ctx.clearRect(0, 0, 800, 600);
-        for (const r of this.rects) {
-            ctx.fillStyle = r.color;
-            ctx.fillRect(r.x, r.y, 50, 50);
-        }
+        this.rechteck.render(ctx);
+        this.viereck.render(ctx);
     }
 }
 
-const game = new MyGame();
-const framework = new GameFramework(game, 800, 600, "canvas");
-framework.start();
-console.log("test");
+new GameFramework(new MyGame(), 800, 600, "canvas").start();
