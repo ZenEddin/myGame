@@ -1,64 +1,95 @@
-import { Game, GameFramework } from "./index.ts";
+import { Game, GameFramework, type GameObject } from "./index.ts";
 
-// Oberklasse
-class Form {
+export class Shape implements GameObject {
     constructor(
-        protected x: number,
-        protected y: number,
-        protected farbe: string,
+        public x: number,
+        public y: number,
+        public width: number,
+        public height: number,
+        protected color: string,
         protected vx: number,
-        protected vy: number
+        protected vy: number,
     ) {}
 
-    public update(dt: number): void {
+    update(dt: number): void {
         this.x += this.vx * dt;
         this.y += this.vy * dt;
+        if (this.x < 0) {
+            this.x = 0;
+            this.vx = Math.abs(this.vx);
+        }
+        if (this.x + this.width > 800) {
+            this.x = 800 - this.width;
+            this.vx = -Math.abs(this.vx);
+        }
+        if (this.y < 0) {
+            this.y = 0;
+            this.vy = Math.abs(this.vy);
+        }
+        if (this.y + this.height > 600) {
+            this.y = 600 - this.height;
+            this.vy = -Math.abs(this.vy);
+        }
+    }
 
-        if (this.x < 0 || this.x > 700) this.vx *= -1;
-        if (this.y < 0 || this.y > 500) this.vy *= -1;
+    render(_ctx: CanvasRenderingContext2D): void {}
+}
+
+export class Rectangle extends Shape {
+    constructor(x: number, y: number, color: string, vx: number, vy: number) {
+        super(x, y, 80, 50, color, vx, vy);
+    }
+
+    render(ctx: CanvasRenderingContext2D): void {
+        ctx.fillStyle = this.color;
+        ctx.fillRect(this.x, this.y, this.width, this.height);
     }
 }
 
-// Unterklasse Rectangle
-class Rectangle extends Form {
-    public render(ctx: CanvasRenderingContext2D): void {
-        ctx.fillStyle = this.farbe;
-        ctx.fillRect(this.x, this.y, 100, 60);
-    }
-}
+export class Circle extends Shape {
+    private r = 30;
 
-// Unterklasse Viereck
-class Viereck extends Form {
-    public render(ctx: CanvasRenderingContext2D): void {
-        ctx.fillStyle = this.farbe;
+    constructor(x: number, y: number, color: string, vx: number, vy: number) {
+        super(x, y, 60, 60, color, vx, vy);
+    }
+
+    render(ctx: CanvasRenderingContext2D): void {
+        ctx.fillStyle = this.color;
         ctx.beginPath();
-        ctx.moveTo(this.x, this.y);
-        ctx.lineTo(this.x + 100, this.y);
-        ctx.lineTo(this.x + 130, this.y + 70);
-        ctx.lineTo(this.x + 30, this.y + 90);
-        ctx.closePath();
+        ctx.arc(this.x + this.r, this.y + this.r, this.r, 0, Math.PI * 2);
         ctx.fill();
     }
 }
 
-// Hauptklasse
-class MyGame extends Game {
-    private rectangle = new Rectangle(50, 50, "red", 100, 100);
-    private viereck = new Viereck(300, 200, "blue", -120, 90);
+export class MyGame extends Game {
+    private rectangles: Rectangle[] = [];
+    private circles: Circle[] = [];
 
-    init(): void {}
+    init(): void {
+        const colors = ["red", "green", "blue", "orange"];
+        for (let i = 0; i < 4; i++) {
+            this.rectangles.push(
+                new Rectangle(40 + i * 85, 50 + (i % 2) * 120, colors[i], 100 + i * 10, 90),
+            );
+        }
+        this.circles.push(new Circle(200, 300, "crimson", 120, -100));
+        this.circles.push(new Circle(500, 200, "navy", -110, 110));
+    }
 
     update(dt: number): void {
-        this.rectangle.update(dt);
-        this.viereck.update(dt);
+        for (const obj of [...this.rectangles, ...this.circles] as GameObject[]) {
+            obj.update?.(dt);
+        }
     }
 
     render(ctx: CanvasRenderingContext2D): void {
         ctx.clearRect(0, 0, 800, 600);
-        this.rectangle.render(ctx);
-        this.viereck.render(ctx);
+        for (const obj of [...this.rectangles, ...this.circles] as GameObject[]) {
+            obj.render?.(ctx);
+        }
     }
 }
 
-// Spiel starten
-new GameFramework(new MyGame(), 800, 600, "canvas").start();
+if (typeof document !== "undefined" && document.getElementById("canvas")) {
+    new GameFramework(new MyGame(), 800, 600, "canvas").start();
+}
