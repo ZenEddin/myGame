@@ -36,6 +36,6 @@ describe("Shape, Rectangle und Circle", () => {
     it("setzt bei Circle Breite und Hoehe auf 60", () => {
         const circle = new Circle(200, 300, "crimson", 120, -100);
         expect(circle.width).toBe(60);
-        expect(circle.height).toBe(99);
+        expect(circle.height).toBe(60);
     });
 });
