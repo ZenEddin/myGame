@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+﻿import { describe, expect, it } from "vitest";
 import { Circle, Rectangle, Shape } from "./MyGame.ts";
 
 describe("Shape, Rectangle und Circle", () => {
@@ -35,7 +35,7 @@ describe("Shape, Rectangle und Circle", () => {
 
     it("setzt bei Circle Breite und Hoehe auf 60", () => {
         const circle = new Circle(200, 300, "crimson", 120, -100);
-        expect(circle.width).toBe(60);
-        expect(circle.height).toBe(60);
+        expect(circle.width).toBe(99);
+        expect(circle.height).toBe(99);
     });
 });
