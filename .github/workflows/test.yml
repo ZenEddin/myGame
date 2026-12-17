@@ -1,27 +1,16 @@
 ﻿name: Unit Tests
 
 on:
-  pull_request:
-    branches: [ main ]
-  push:
-    branches: [ main ]
+pull_request:
+push:
 
 jobs:
-  test:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Repository auschecken
-        uses: actions/checkout@v4
-
-      - name: Node.js einrichten
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: 'npm'
-
-      - name: Pakete installieren
-        run: npm ci
-
-      - name: Unit-Tests ausführen
-        run: npm test
+test:
+runs-on: ubuntu-latest
+steps:
+  - uses: actions/checkout@v4
+  - uses: actions/setup-node@v4
+    with:
+      node-version: 20
+  - run: npm ci
+  - run: npm test
